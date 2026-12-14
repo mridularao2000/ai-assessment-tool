@@ -162,7 +162,9 @@ def _parse_entries(topics_raw: list) -> list[_ParsedEntry]:
             known_now = list(resources_raw["known_now"])
             pending_labels = list(resources_raw["pending_completion"])
 
-        if item.get("running_project") and entry_type != CurriculumEntryType.midterm:
+        # "defense_only" is what curriculum seed files write; same meaning.
+        running_project = bool(item.get("running_project") or item.get("defense_only"))
+        if running_project and entry_type != CurriculumEntryType.midterm:
             raise CurriculumUploadValidationError(
                 f"Entry {label!r}: running_project is only valid on a midterm-type entry."
             )
@@ -183,7 +185,7 @@ def _parse_entries(topics_raw: list) -> list[_ParsedEntry]:
                 special_case=item.get("special_case"),
                 part1_max_marks=item.get("part1_max_marks"),
                 part2_max_marks=item.get("part2_max_marks"),
-                running_project=bool(item.get("running_project", False)),
+                running_project=running_project,
             )
         )
     return parsed
